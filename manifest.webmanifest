@@ -1,0 +1,9 @@
+{
+  "name": "MDF · Kit do Agricultor Líder",
+  "short_name": "MDF",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101a14",
+  "theme_color": "#14231a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

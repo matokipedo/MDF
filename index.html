@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14231a">
+<title>MDF · Kit do Agricultor Líder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Appearance head script (runs before paint): mdf_theme / mdf_warm */
+(function(){try{
+  var t=localStorage.getItem('mdf_theme')||'auto', w=localStorage.getItem('mdf_warm')==='1';
+  if(t!=='auto')document.documentElement.setAttribute('data-theme',t);
+  if(w)document.documentElement.setAttribute('data-warm','1');
+}catch(e){}})();
+</script>
+<style>
+:root{
+  --bg:#101a14; --panel:#18261d; --raised:#203226; --line:#2e4535;
+  --text:#eef3ea; --muted:#a9b8a6; --accent:#e8b923; --accent-ink:#e8b923; --on-accent:#1b1500;
+  --ok:#5cc27a; --bad:#e2735c; --radius:18px; --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --tap:64px;
+}
+:root[data-theme=light]{
+  --bg:#f6f2e7; --panel:#fffdf6; --raised:#ffffff; --line:#e0d8c3;
+  --text:#1d2a20; --muted:#5d6b5c; --accent:#e8b923; --accent-ink:#7a5c00; --on-accent:#1b1500;
+  --ok:#2c8a4a; --bad:#b3452f;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme=dark]){
+    --bg:#f6f2e7; --panel:#fffdf6; --raised:#ffffff; --line:#e0d8c3;
+    --text:#1d2a20; --muted:#5d6b5c; --accent:#e8b923; --accent-ink:#7a5c00; --on-accent:#1b1500;
+    --ok:#2c8a4a; --bad:#b3452f;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:18px;line-height:1.45}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+html[data-warm="1"]::after{content:"";position:fixed;inset:0;background:#ff9a2e;opacity:.18;mix-blend-mode:multiply;pointer-events:none;z-index:999}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+header .logo{font-weight:800;font-size:20px;letter-spacing:.5px}
+header .logo span{color:var(--accent-ink)}
+header .sp{flex:1}
+.pill{border:1px solid var(--line);background:var(--raised);color:var(--text);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.net{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--raised);color:var(--muted)}
+.net.off{color:var(--bad)}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:4px 0 12px}
+h2{font-size:20px;margin:20px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:12px 0}
+.muted{color:var(--muted)}
+.sample{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;background:var(--raised);color:var(--accent-ink);border:1px dashed var(--accent-ink);border-radius:6px;padding:2px 6px}
+.big{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:var(--tap);border:0;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);font-size:22px;font-weight:800;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--raised);color:var(--text);font-size:17px;font-weight:600;cursor:pointer;text-decoration:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mod{border-radius:var(--radius);padding:14px;color:#fff;min-height:120px;cursor:pointer;border:0;text-align:left;font:inherit;display:flex;flex-direction:column;justify-content:space-between}
+.mod b{font-size:30px}
+.stage{display:flex;align-items:center;gap:12px}
+.stage .wk{font-size:40px;font-weight:900;color:var(--accent-ink);min-width:70px;text-align:center}
+.steps{display:flex;gap:6px;margin:8px 0 14px}
+.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.stepicon{font-size:64px;text-align:center;margin:8px 0}
+.media{display:flex;align-items:center;gap:12px;padding:12px;border:1px dashed var(--line);border-radius:14px;margin:8px 0;background:var(--raised)}
+.media .ic{font-size:30px}
+.media video,.media audio,.media img{max-width:100%;border-radius:10px}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:10px 0;border-bottom:1px solid var(--line)}
+ul.clean li:last-child{border-bottom:0}
+.counter{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.counter .n{font-size:28px;font-weight:800;min-width:48px;text-align:center}
+.counter button{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--raised);color:var(--text);font-size:26px;cursor:pointer}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:10px 0 12px;font:inherit;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .i{font-size:26px}
+nav.tabs button[aria-current=page]{color:var(--accent-ink);font-weight:700}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;min-height:50px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--text);font:inherit}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;display:none}
+.mistake{border-left:4px solid var(--bad);padding-left:10px}
+.good{border-left:4px solid var(--ok);padding-left:10px}
+footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">M<span>DF</span></div>
+  <span class="net" id="net">●</span>
+  <div class="sp"></div>
+  <button class="pill" data-lang-btn aria-label="Language">PT</button>
+  <button class="pill" data-theme-btn aria-label="Theme">Auto</button>
+  <button class="pill" data-warm-btn role="switch" aria-checked="false" aria-label="Warm">☀︎</button>
+</header>
+<main id="app"></main>
+<nav class="tabs" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+
+<script src="content.js"></script>
+<script>
+/* ============ MDF public Lead Farmer Kit v1.0.0 ============ */
+const APP_VERSION = "1.0.0";
+const SUPABASE_URL = "https://osbwuklsslvuaqhbezzc.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_UHvM6rIuT7ejO0DPNBmM-g_3A34DJdY";
+const C = window.DFLES_CONTENT;
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem('mdf_'+k); return v===null? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('mdf_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let state = {
+  lang: LS.get('lang','pt'),
+  tab: 'today',
+  profile: LS.get('profile', { name:'', village:'', district:'', plantingDate:'', techPhone:'', crop:'maize', deviceId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) }),
+  lesson: null
+};
+LS.set('profile', state.profile);
+
+const I18N = {
+  today:{pt:"Hoje",en:"Today"}, lessons:{pt:"Aulas",en:"Lessons"}, plot:{pt:"Machamba",en:"Demo plot"}, help:{pt:"Ajuda",en:"Help"}, me:{pt:"Eu",en:"Me"},
+  week:{pt:"Semana",en:"Week"}, before:{pt:"antes de semear",en:"before planting"}, after:{pt:"depois de semear",en:"after planting"},
+  start:{pt:"Começar a aula",en:"Start today's lesson"}, setDate:{pt:"Indique a data de sementeira da machamba de demonstração para ver a aula certa desta semana.",en:"Set the demo plot planting date to see this week's lesson."},
+  next:{pt:"Seguinte",en:"Next"}, back:{pt:"Voltar",en:"Back"}, finish:{pt:"Terminar e guardar",en:"Finish and save"},
+  attend:{pt:"Agricultores presentes",en:"Farmers present"}, women:{pt:"dos quais mulheres",en:"of whom women"},
+  could:{pt:"Conseguiram mostrar a prática",en:"Could demonstrate the practice"},
+  saved:{pt:"Aula guardada. Será enviada quando houver rede.",en:"Lesson saved. It will send when there is signal."},
+  sent:{pt:"Enviado ao técnico ✓",en:"Sent to technician ✓"},
+  sample:{pt:"Amostra",en:"Sample"}, soon:{pt:"Ficheiro ainda não carregado",en:"File not loaded yet"},
+  mistakes:{pt:"Erros comuns",en:"Common mistakes"}, show:{pt:"O que mostrar",en:"What to show"}, watch:{pt:"O que os agricultores devem ver",en:"What farmers should observe"},
+  ask:{pt:"Perguntas",en:"Questions"}, take:{pt:"Lembrete para casa",en:"Take-home reminder"},
+  shareWA:{pt:"Partilhar no WhatsApp",en:"Share on WhatsApp"}, callTech:{pt:"Ligar ao técnico",en:"Call technician"}, waTech:{pt:"WhatsApp ao técnico",en:"WhatsApp technician"},
+  photo:{pt:"Enviar foto de um problema",en:"Send a photo of a problem"},
+  question:{pt:"Pergunta para o técnico",en:"Question for the technician"}, send:{pt:"Enviar",en:"Send"},
+  name:{pt:"O meu nome",en:"My name"}, village:{pt:"Aldeia",en:"Village"}, district:{pt:"Distrito",en:"District"}, pdate:{pt:"Data de sementeira (machamba demo)",en:"Planting date (demo plot)"}, tphone:{pt:"Telefone do técnico (ex. 25884…)",en:"Technician phone (e.g. 25884…)"},
+  save:{pt:"Guardar",en:"Save"}, outbox:{pt:"Por enviar",en:"Waiting to send"}, history:{pt:"Aulas dadas",en:"Lessons given"},
+  notyet:{pt:"Em breve",en:"Coming soon"}, noTech:{pt:"Adicione o telefone do técnico em \"Eu\".",en:"Add the technician's phone under \"Me\"."},
+  offlineReady:{pt:"Pronto para usar sem rede",en:"Ready to use offline"}
+};
+const t = k => (I18N[k]||{})[state.lang] || k;
+const L = o => o ? (o[state.lang] || o.pt || o.en) : '';
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){ const el=$('#toast'); el.textContent=msg; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none',2600); }
+
+/* ---------- Calendar ---------- */
+function weekNow(){
+  const d = state.profile.plantingDate; if(!d) return null;
+  const days = Math.floor((Date.now() - new Date(d+'T00:00:00').getTime())/86400000);
+  return days < 0 ? -Math.ceil(-days/7) : Math.floor(days/7);
+}
+function calendarFor(w){
+  if(w===null) return null;
+  return C.calendar.find(c => w>=c.from && w<=c.to) || (w<0 ? C.calendar[0] : C.calendar[C.calendar.length-1]);
+}
+const mod = id => C.modules.find(m => m.id===id);
+
+/* ---------- Offline outbox (mdf_outbox_v1, 14-day expiry) ---------- */
+function outbox(){ const now=Date.now(); return LS.get('outbox_v1',[]).filter(r => now - r._at < 14*86400000); }
+function queue(table, row){ const ob=outbox(); ob.push({table, row, _at:Date.now()}); LS.set('outbox_v1', ob); flush(); }
+async function flush(){
+  if(!navigator.onLine || SUPABASE_URL.startsWith('__')) return;
+  const ob = outbox(), keep = [];
+  for(const item of ob){
+    try{
+      const r = await fetch(`${SUPABASE_URL}/rest/v1/${item.table}`, { method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, 'Content-Type':'application/json', Prefer:'return=minimal' }, body: JSON.stringify(item.row) });
+      if(!r.ok){
+        const body = await r.json().catch(()=>({}));
+        const code = String(body.code||'');
+        if(/^(22|23|42501)/.test(code)) continue; // rejected for good: don't re-queue
+        keep.push(item);
+      }
+    }catch(e){ keep.push(item); }
+  }
+  LS.set('outbox_v1', keep);
+  if(ob.length && !keep.length) toast(t('sent'));
+  render();
+}
+function track(event, meta){ queue('demo_events', { device_id: state.profile.deviceId, event, view: state.tab, meta: meta||{}, app_version: APP_VERSION }); }
+
+/* ---------- Media slot ---------- */
+function mediaSlot(m){
+  const ic = {video:'🎬',audio:'🔊',image:'🖼️'}[m.type];
+  const file = m.type==='audio' ? `media/${m.file}-${state.lang==='en'?'en':'pt'}.mp3` : `media/${m.file}`;
+  const secs = m.secs ? ` · ${Math.round(m.secs)}s` : '';
+  let player = '';
+  if(m.type==='video') player = `<video controls preload="metadata" src="${file}" onloadedmetadata="this.parentNode.querySelector('.soon')?.remove()" onerror="this.remove()"></video>`;
+  if(m.type==='audio') player = `<audio controls preload="metadata" src="${file}" onloadedmetadata="this.parentNode.querySelector('.soon')?.remove()" onerror="this.remove()"></audio>`;
+  if(m.type==='image') player = `<img alt="" src="${file}" onload="this.parentNode.querySelector('.soon')?.remove()" onerror="this.remove()">`;
+  return `<div class="media"><div class="ic">${ic}</div><div style="flex:1"><b>${esc(L(m.title))}</b><div class="muted soon" style="font-size:14px">${t('soon')}${secs}</div>${player}</div></div>`;
+}
+
+/* ---------- Views ---------- */
+const VIEWS = {
+  today(){
+    const w = weekNow(), cal = calendarFor(w);
+    if(!cal) return `<h1>${t('today')}</h1><div class="card">${t('setDate')}</div><button class="big" onclick="go('me')">📅 ${t('pdate')}</button>`;
+    const m = mod(cal.module);
+    const wkTxt = w<0 ? `${-w} ${t('week').toLowerCase()} ${t('before')}` : `${t('week')} ${w} ${t('after')}`;
+    return `
+      <h1>${t('today')}</h1>
+      <div class="card stage"><div class="wk">${w<0?'−'+(-w):w}</div><div><b>${esc(L(cal.stage))}</b><div class="muted">${esc(wkTxt)}</div>${cal.focus?`<div>${esc(L(cal.focus))}</div>`:''}</div></div>
+      <div class="card" style="border-left:6px solid ${m.color}">
+        <div class="muted">${t('lessons')} · ${m.n}/5 <span class="sample">${t('sample')}</span></div>
+        <h2 style="margin-top:4px">${esc(L(m.title))}</h2>
+        <ul class="clean">${m.topics.map(x=>`<li>• ${esc(L(x))}</li>`).join('')}</ul>
+      </div>
+      <button class="big" onclick="startLesson('${m.id}')">▶ ${t('start')}</button>
+      <div class="card"><b>${t('take')}</b><p style="margin:6px 0 0">${esc(L(m.takehome))}</p></div>`;
+  },
+  lessons(){
+    return `<h1>${t('lessons')}</h1>
+      <div class="row" style="margin-bottom:10px">${C.crops.map(c=>`<span class="pill" style="${c.ready?'border-color:var(--accent)':'opacity:.55'}">${esc(L(c))}${c.ready?'':' · '+t('notyet')}</span>`).join('')}</div>
+      <div class="grid">${C.modules.map(m=>`<button class="mod" style="background:${m.color}" onclick="startLesson('${m.id}')"><b>${m.n}</b><span>${esc(L(m.title))}</span></button>`).join('')}</div>`;
+  },
+  lesson(){
+    const s = state.lesson, m = mod(s.id), step = C.steps[s.i];
+    let body = '';
+    if(step.id==='introduce') body = m.media.filter(x=>x.type!=='image').slice(0,2).map(mediaSlot).join('');
+    if(step.id==='explain') body = m.media.filter(x=>x.type==='image').map(mediaSlot).join('') + `<ul class="clean">${m.topics.map(x=>`<li>• ${esc(L(x))}</li>`).join('')}</ul>` + `<h2>${t('mistakes')}</h2>${m.mistakes.map(x=>`<p class="mistake">✗ ${esc(L(x))}</p>`).join('')}`;
+    if(step.id==='demonstrate') body = `<h2>${t('show')}</h2>${m.demo.map(x=>`<p class="good">✓ ${esc(L(x))}</p>`).join('')}<h2>${t('watch')}</h2><p>${esc(L(m.observe))}</p>`;
+    if(step.id==='practice') body = `<p>${esc(L(m.observe))}</p>` + counter('attend', s.attend) + counter('women', s.women);
+    if(step.id==='check') body = `<h2>${t('ask')}</h2><ul class="clean">${m.questions.map(x=>`<li>❓ ${esc(L(x))}</li>`).join('')}</ul>` + counter('could', s.could);
+    if(step.id==='reinforce') body = `<div class="card" style="font-size:22px;font-weight:700">${esc(L(m.takehome))}</div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(L(m.title)+': '+L(m.takehome))}">💬 ${t('shareWA')}</a>`;
+    const last = s.i === C.steps.length-1;
+    return `
+      <div class="muted">${m.n}. ${esc(L(m.title))}</div>
+      <div class="steps">${C.steps.map((_,k)=>`<i class="${k<=s.i?'on':''}"></i>`).join('')}</div>
+      <div class="stepicon">${step.icon}</div>
+      <h1 style="text-align:center">${s.i+1}. ${esc(L(step))}</h1>
+      <p class="muted" style="text-align:center">${esc(L(step.hint))}</p>
+      <div class="card">${body}</div>
+      <div class="row">
+        <button class="btn" style="flex:1" onclick="stepTo(${s.i-1})">← ${t('back')}</button>
+        ${last ? `<button class="big" style="flex:2" onclick="finishLesson()">✓ ${t('finish')}</button>`
+               : `<button class="big" style="flex:2" onclick="stepTo(${s.i+1})">${t('next')} →</button>`}
+      </div>`;
+  },
+  plot(){
+    const cal = calendarFor(weekNow()), m = cal ? mod(cal.module) : C.modules[0];
+    return `<h1>${t('plot')}</h1>
+      <div class="card"><div class="muted">${m.n}. ${esc(L(m.title))} <span class="sample">${t('sample')}</span></div>
+        <h2>${t('show')}</h2>${m.demo.map(x=>`<label class="good" style="font-weight:400;display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:28px;min-height:28px"> ${esc(L(x))}</label>`).join('')}
+        <h2>${t('watch')}</h2><p>${esc(L(m.observe))}</p></div>
+      <a class="big" style="text-decoration:none" ${techHref('wa', 'Foto da machamba / Plot photo – '+(state.profile.village||''))}>📷 ${t('photo')}</a>`;
+  },
+  help(){
+    const ob = outbox();
+    return `<h1>${t('help')}</h1>
+      <div class="row"><a class="btn" style="flex:1" ${techHref('tel')}>📞 ${t('callTech')}</a><a class="btn" style="flex:1" ${techHref('wa','')}>💬 ${t('waTech')}</a></div>
+      ${state.profile.techPhone?'':`<p class="muted">${t('noTech')}</p>`}
+      <div class="card"><label for="q">${t('question')}</label><textarea id="q" rows="3"></textarea>
+        <div style="margin-top:10px"><button class="big" onclick="sendQuestion()">${t('send')}</button></div></div>
+      <p class="muted">${t('outbox')}: ${ob.length}</p>`;
+  },
+  me(){
+    const p = state.profile, hist = LS.get('history',[]);
+    return `<h1>${t('me')}</h1>
+      <div class="card">
+        <label>${t('name')}</label><input id="f_name" value="${esc(p.name)}">
+        <label>${t('village')}</label><input id="f_village" value="${esc(p.village)}">
+        <label>${t('district')}</label><input id="f_district" value="${esc(p.district)}" placeholder="ex. Lichinga, Cuamba, Malema">
+        <label>${t('pdate')}</label><input id="f_date" type="date" value="${esc(p.plantingDate)}">
+        <label>${t('tphone')}</label><input id="f_tel" inputmode="tel" value="${esc(p.techPhone)}">
+        <div style="margin-top:14px"><button class="big" onclick="saveProfile()">${t('save')}</button></div>
+      </div>
+      <h2>${t('history')} (${hist.length})</h2>
+      <ul class="clean">${hist.slice(-10).reverse().map(h=>`<li>${esc(h.date)} · ${esc(L(mod(h.module).title))} · 👥 ${h.attend} · ✓ ${h.could}</li>`).join('') || '<li class="muted">—</li>'}</ul>
+      <footer>MDF Lead Farmer Kit v${APP_VERSION} · content ${esc(C.version)} · <span id="sw"></span></footer>`;
+  }
+};
+function counter(key, val){ return `<div class="counter"><span>${t(key)}</span><span class="row" style="align-items:center"><button onclick="bump('${key}',-1)">−</button><span class="n">${val}</span><button onclick="bump('${key}',1)">+</button></span></div>`; }
+function techHref(kind, text){
+  const n = (state.profile.techPhone||'').replace(/\D/g,''); if(!n) return `href="#" onclick="go('me');return false"`;
+  return kind==='tel' ? `href="tel:+${n}"` : `href="https://wa.me/${n}?text=${encodeURIComponent(text||'')}" target="_blank" rel="noopener"`;
+}
+
+/* ---------- Actions ---------- */
+function go(tab){ state.tab = tab; state.lesson = null; render(); window.scrollTo(0,0); }
+function startLesson(id){ state.lesson = { id, i:0, attend:0, women:0, could:0, started: new Date().toISOString() }; state.tab='lesson'; track('lesson_start',{module:id}); render(); window.scrollTo(0,0); }
+function stepTo(i){ if(i<0){ go('today'); return; } state.lesson.i = Math.min(i, C.steps.length-1); render(); window.scrollTo(0,0); }
+function bump(key, d){ const s = state.lesson; s[key] = Math.max(0, s[key]+d); if(key!=='attend'){ s[key] = Math.min(s[key], s.attend); } render(); }
+function finishLesson(){
+  const s = state.lesson, p = state.profile;
+  const row = { device_id:p.deviceId, lead_farmer:p.name||null, village:p.village||null, district:p.district||null, crop:'maize', module_id:s.id,
+    steps_completed: C.steps.length, farmers_present:s.attend, women_present:s.women, could_demonstrate:s.could,
+    started_at:s.started, finished_at:new Date().toISOString(), lang:state.lang, app_version:APP_VERSION };
+  const hist = LS.get('history',[]); hist.push({ date:new Date().toISOString().slice(0,10), module:s.id, attend:s.attend, could:s.could }); LS.set('history', hist);
+  queue('training_sessions', row);
+  toast(t('saved')); go('today');
+}
+function sendQuestion(){
+  const q = $('#q').value.trim(); if(!q) return;
+  queue('feedback', { device_id:state.profile.deviceId, kind:'question', message:q, village:state.profile.village||null, district:state.profile.district||null, app_version:APP_VERSION });
+  $('#q').value=''; toast(t('saved'));
+}
+function saveProfile(){
+  Object.assign(state.profile, { name:$('#f_name').value.trim(), village:$('#f_village').value.trim(), district:$('#f_district').value.trim(), plantingDate:$('#f_date').value, techPhone:$('#f_tel').value.trim() });
+  LS.set('profile', state.profile); toast('✓'); go('today');
+}
+
+/* ---------- Render ---------- */
+function render(){
+  document.documentElement.lang = state.lang;
+  $('#app').innerHTML = VIEWS[state.tab]();
+  const tabs = [['today','🌤️'],['lessons','📚'],['plot','🌽'],['help','🤝'],['me','👤']];
+  $('#tabs').innerHTML = tabs.map(([k,i])=>`<button onclick="go('${k}')" ${state.tab===k||(state.tab==='lesson'&&k==='lessons')?'aria-current="page"':''}><span class="i">${i}</span>${t(k)}</button>`).join('');
+  $('[data-lang-btn]').textContent = state.lang.toUpperCase();
+  const net = $('#net'); net.textContent = navigator.onLine ? '● online' : '● offline'; net.classList.toggle('off', !navigator.onLine);
+  const sw = $('#sw'); if(sw && navigator.serviceWorker && navigator.serviceWorker.controller) sw.textContent = t('offlineReady');
+}
+/* Appearance pills */
+function syncAppearance(){
+  const th = localStorage.getItem('mdf_theme')||'auto', w = localStorage.getItem('mdf_warm')==='1';
+  const b = $('[data-theme-btn]'); b.textContent = th==='auto'?'Auto':th==='dark'?'Dark':'Light';
+  const wb = $('[data-warm-btn]'); wb.setAttribute('aria-checked', String(w));
+  const dark = th==='dark' || (th==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#14231a' : '#f6f2e7';
+}
+document.addEventListener('click', e => {
+  if(e.target.closest('[data-theme-btn]')){
+    const order=['dark','light','auto'], cur=localStorage.getItem('mdf_theme')||'auto', nx=order[(order.indexOf(cur)+1)%3];
+    localStorage.setItem('mdf_theme', nx); if(nx==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', nx); syncAppearance();
+  }
+  if(e.target.closest('[data-warm-btn]')){
+    const w = localStorage.getItem('mdf_warm')!=='1'; localStorage.setItem('mdf_warm', w?'1':'0');
+    if(w) document.documentElement.setAttribute('data-warm','1'); else document.documentElement.removeAttribute('data-warm'); syncAppearance();
+  }
+  if(e.target.closest('[data-lang-btn]')){ state.lang = state.lang==='pt'?'en':'pt'; LS.set('lang', state.lang); render(); }
+});
+addEventListener('online', ()=>{ render(); flush(); });
+addEventListener('offline', render);
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(()=>render()).catch(()=>{});
+syncAppearance(); render(); flush();
+</script>
+</body>
+</html>
