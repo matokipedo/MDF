@@ -9,3 +9,11 @@ Back office: `matokipedo/MDFBO`. Database: Supabase project `osbwuklsslvuaqhbezz
 - Videos/audio: see `media/README.md`.
 
 Hosting: GitHub Pages → Settings → Pages → Deploy from branch `main`, folder `/`.
+
+## Languages
+English is the default. Tap 🌐 to switch instantly (offline): English, Português (complete), Emakhuwa (Macua), Ciyao (Yao), Cinyanja (Nyanja).
+Local languages fall back to English phrase by phrase until translated. To add translations:
+1. `node i18n/export.js` → `i18n/translations.csv` (146 phrases, columns vmw / yao / nya).
+2. Native speakers fill the columns (Google Sheets or LibreOffice is fine).
+3. `python3 i18n/import.py` → rebuilds `translations.js`. Commit and push.
+Audio: `media/<name>-<lang>.mp3` (e.g. `m1-explain-vmw.mp3`); the player falls back to Portuguese, then English.

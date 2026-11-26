@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -81,6 +81,8 @@ input,select,textarea{width:100%;min-height:50px;padding:10px 12px;border-radius
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;display:none}
 .mistake{border-left:4px solid var(--bad);padding-left:10px}
 .good{border-left:4px solid var(--ok);padding-left:10px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+.sheet-card{background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:520px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
 </style>
 </head>
@@ -89,7 +91,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
   <div class="logo">M<span>DF</span></div>
   <span class="net" id="net">●</span>
   <div class="sp"></div>
-  <button class="pill" data-lang-btn aria-label="Language">PT</button>
+  <button class="pill" data-lang-btn aria-label="Language" aria-haspopup="true">EN</button>
   <button class="pill" data-theme-btn aria-label="Theme">Auto</button>
   <button class="pill" data-warm-btn role="switch" aria-checked="false" aria-label="Warm">☀︎</button>
 </header>
@@ -98,9 +100,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
 <div class="toast" id="toast"></div>
 
 <script src="content.js"></script>
+<script src="translations.js"></script>
 <script>
 /* ============ MDF public Lead Farmer Kit v1.0.0 ============ */
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.1.0";
 const SUPABASE_URL = "https://osbwuklsslvuaqhbezzc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_UHvM6rIuT7ejO0DPNBmM-g_3A34DJdY";
 const C = window.DFLES_CONTENT;
@@ -109,7 +112,7 @@ const LS = {
   set(k, v){ try{ localStorage.setItem('mdf_'+k, JSON.stringify(v)); }catch(e){} }
 };
 let state = {
-  lang: LS.get('lang','pt'),
+  lang: LS.get('lang','en'),
   tab: 'today',
   profile: LS.get('profile', { name:'', village:'', district:'', plantingDate:'', techPhone:'', crop:'maize', deviceId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) }),
   lesson: null
@@ -136,8 +139,28 @@ const I18N = {
   notyet:{pt:"Em breve",en:"Coming soon"}, noTech:{pt:"Adicione o telefone do técnico em \"Eu\".",en:"Add the technician's phone under \"Me\"."},
   offlineReady:{pt:"Pronto para usar sem rede",en:"Ready to use offline"}
 };
-const t = k => (I18N[k]||{})[state.lang] || k;
-const L = o => o ? (o[state.lang] || o.pt || o.en) : '';
+/* Languages: English default, Portuguese full, local languages filled from translations.js (falls back to English per phrase) */
+const LANGS = [
+  { code:'en', name:'English' }, { code:'pt', name:'Português' },
+  { code:'vmw', name:'Emakhuwa (Macua)' }, { code:'yao', name:'Ciyao (Yao)' }, { code:'nya', name:'Cinyanja (Nyanja)' }
+];
+const TR = window.MDF_TR || {};
+const t = k => { const e = I18N[k]||{}; return e[state.lang] || ((TR[state.lang]||{}).ui||{})[k] || e.en || k; };
+const L = o => { if(!o) return ''; return o[state.lang] || ((TR[state.lang]||{}).content||{})[o.en] || o.en || o.pt; };
+function contentKeys(){ const out=new Set(); (function walk(o){ if(!o||typeof o!=='object') return; if(typeof o.en==='string') out.add(o.en); Object.values(o).forEach(walk); })(C); return [...out]; }
+function coverage(code){
+  if(code==='en'||code==='pt') return 100;
+  const tr = TR[code]||{}, ui = tr.ui||{}, ct = tr.content||{};
+  const uiKeys = Object.keys(I18N), ctKeys = contentKeys();
+  const have = uiKeys.filter(k=>ui[k]).length + ctKeys.filter(k=>ct[k]).length;
+  return Math.round(100*have/Math.max(1, uiKeys.length+ctKeys.length));
+}
+function langSheet(){
+  const el = document.createElement('div'); el.className='sheet'; el.setAttribute('role','dialog');
+  el.innerHTML = `<div class="sheet-card"><h2 style="margin-top:0">Language · Língua</h2>${LANGS.map(l=>{ const c=coverage(l.code); return `<button class="btn" style="width:100%;justify-content:space-between;margin:6px 0;${l.code===state.lang?'border-color:var(--accent)':''}" data-pick="${l.code}"><span>${l.name}</span><span class="muted" style="font-size:13px">${c<100?c+'%':'✓'}</span></button>`; }).join('')}<p class="muted" style="font-size:14px">Local languages show English for any phrase not yet translated. Audio plays in the chosen language when recorded.</p></div>`;
+  el.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(b){ state.lang=b.dataset.pick; LS.set('lang',state.lang); render(); } if(b || e.target===el) el.remove(); });
+  document.body.appendChild(el);
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg){ const el=$('#toast'); el.textContent=msg; el.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>el.style.display='none',2600); }
@@ -180,11 +203,12 @@ function track(event, meta){ queue('demo_events', { device_id: state.profile.dev
 /* ---------- Media slot ---------- */
 function mediaSlot(m){
   const ic = {video:'🎬',audio:'🔊',image:'🖼️'}[m.type];
-  const file = m.type==='audio' ? `media/${m.file}-${state.lang==='en'?'en':'pt'}.mp3` : `media/${m.file}`;
+  const file = `media/${m.file}`;
+  const audioSrcs = [...new Set([state.lang,'pt','en'])].map((l,i,a)=>`<source src="media/${m.file}-${l}.mp3" type="audio/mpeg"${i===a.length-1?' onerror="this.parentNode.remove()"':''}>`).join('');
   const secs = m.secs ? ` · ${Math.round(m.secs)}s` : '';
   let player = '';
   if(m.type==='video') player = `<video controls preload="metadata" src="${file}" onloadedmetadata="this.parentNode.querySelector('.soon')?.remove()" onerror="this.remove()"></video>`;
-  if(m.type==='audio') player = `<audio controls preload="metadata" src="${file}" onloadedmetadata="this.parentNode.querySelector('.soon')?.remove()" onerror="this.remove()"></audio>`;
+  if(m.type==='audio') player = `<audio controls preload="metadata" onloadedmetadata="this.parentNode.querySelector('.soon')?.remove()">${audioSrcs}</audio>`;
   if(m.type==='image') player = `<img alt="" src="${file}" onload="this.parentNode.querySelector('.soon')?.remove()" onerror="this.remove()">`;
   return `<div class="media"><div class="ic">${ic}</div><div style="flex:1"><b>${esc(L(m.title))}</b><div class="muted soon" style="font-size:14px">${t('soon')}${secs}</div>${player}</div></div>`;
 }
@@ -304,7 +328,7 @@ function render(){
   $('#app').innerHTML = VIEWS[state.tab]();
   const tabs = [['today','🌤️'],['lessons','📚'],['plot','🌽'],['help','🤝'],['me','👤']];
   $('#tabs').innerHTML = tabs.map(([k,i])=>`<button onclick="go('${k}')" ${state.tab===k||(state.tab==='lesson'&&k==='lessons')?'aria-current="page"':''}><span class="i">${i}</span>${t(k)}</button>`).join('');
-  $('[data-lang-btn]').textContent = state.lang.toUpperCase();
+  $('[data-lang-btn]').textContent = '🌐 ' + state.lang.toUpperCase();
   const net = $('#net'); net.textContent = navigator.onLine ? '● online' : '● offline'; net.classList.toggle('off', !navigator.onLine);
   const sw = $('#sw'); if(sw && navigator.serviceWorker && navigator.serviceWorker.controller) sw.textContent = t('offlineReady');
 }
@@ -325,7 +349,7 @@ document.addEventListener('click', e => {
     const w = localStorage.getItem('mdf_warm')!=='1'; localStorage.setItem('mdf_warm', w?'1':'0');
     if(w) document.documentElement.setAttribute('data-warm','1'); else document.documentElement.removeAttribute('data-warm'); syncAppearance();
   }
-  if(e.target.closest('[data-lang-btn]')){ state.lang = state.lang==='pt'?'en':'pt'; LS.set('lang', state.lang); render(); }
+  if(e.target.closest('[data-lang-btn]')) langSheet();
 });
 addEventListener('online', ()=>{ render(); flush(); });
 addEventListener('offline', render);
