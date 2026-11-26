@@ -103,7 +103,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
 <script src="translations.js"></script>
 <script>
 /* ============ MDF public Lead Farmer Kit v1.0.0 ============ */
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 const SUPABASE_URL = "https://osbwuklsslvuaqhbezzc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_UHvM6rIuT7ejO0DPNBmM-g_3A34DJdY";
 const C = window.DFLES_CONTENT;
@@ -137,7 +137,12 @@ const I18N = {
   name:{pt:"O meu nome",en:"My name"}, village:{pt:"Aldeia",en:"Village"}, district:{pt:"Distrito",en:"District"}, pdate:{pt:"Data de sementeira (machamba demo)",en:"Planting date (demo plot)"}, tphone:{pt:"Telefone do técnico (ex. 25884…)",en:"Technician phone (e.g. 25884…)"},
   save:{pt:"Guardar",en:"Save"}, outbox:{pt:"Por enviar",en:"Waiting to send"}, history:{pt:"Aulas dadas",en:"Lessons given"},
   notyet:{pt:"Em breve",en:"Coming soon"}, noTech:{pt:"Adicione o telefone do técnico em \"Eu\".",en:"Add the technician's phone under \"Me\"."},
-  offlineReady:{pt:"Pronto para usar sem rede",en:"Ready to use offline"}
+  offlineReady:{pt:"Pronto para usar sem rede",en:"Ready to use offline"},
+  addPhoto:{pt:"Foto",en:"Photo"}, addVideo:{pt:"Vídeo",en:"Video"}, mediaHint:{pt:"Mostre o trabalho dos agricultores neste passo",en:"Show the farmers' work at this step"},
+  mediaSaved:{pt:"Guardado. Será enviado quando houver rede.",en:"Saved. It will send when there is signal."}, mediaWaiting:{pt:"por enviar",en:"waiting to send"},
+  tooLong:{pt:"Vídeo muito longo. Grave até 60 segundos.",en:"Video too long. Record up to 60 seconds."}, tooBig:{pt:"Ficheiro muito grande (máx. 20 MB).",en:"File too big (max 20 MB)."},
+  plotCode:{pt:"Código da machamba demo (ex. LCH-01)",en:"Demo plot code (e.g. LCH-01)"}, plotMedia:{pt:"Fotos e vídeos da machamba",en:"Plot photos and videos"},
+  mediaSent:{pt:"Fotos/vídeos enviados ✓",en:"Photos/videos sent ✓"}
 };
 /* Languages: English default, Portuguese full, local languages filled from translations.js (falls back to English per phrase) */
 const LANGS = [
@@ -200,6 +205,65 @@ async function flush(){
 }
 function track(event, meta){ queue('demo_events', { device_id: state.profile.deviceId, event, view: state.tab, meta: meta||{}, app_version: APP_VERSION }); }
 
+/* ---------- Photo / video uploads: compressed, queued in IndexedDB, sent when there is signal ---------- */
+const MEDIA = {
+  db: null,
+  open(){ return this.db || (this.db = new Promise((ok, no) => { const q = indexedDB.open('mdf_media', 1); q.onupgradeneeded = () => q.result.createObjectStore('queue', { keyPath:'id' }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); })); },
+  async tx(mode, fn){ const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction('queue', mode), st = t.objectStore('queue'); const r = fn(st); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }); },
+  put(item){ return this.tx('readwrite', st => st.put(item)); },
+  del(id){ return this.tx('readwrite', st => st.delete(id)); },
+  all(){ return this.tx('readonly', st => st.getAll()); },
+  count: {}, // module|step -> waiting count (for badges)
+  async refreshCounts(){ try{ const items = await this.all(); this.count = {}; items.forEach(i => { const k = (i.meta.module_id||'')+'|'+i.meta.step_id; this.count[k] = (this.count[k]||0)+1; }); this.total = items.length; }catch(e){ this.total = 0; } }
+};
+async function shrinkPhoto(file){
+  const max = 1280; let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation:'from-image' }); } catch(e){ bmp = await createImageBitmap(file); }
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.7));
+}
+function videoSeconds(file){ return new Promise(ok => { const v = document.createElement('video'); v.preload='metadata'; v.onloadedmetadata = () => { ok(v.duration); URL.revokeObjectURL(v.src); }; v.onerror = () => ok(0); v.src = URL.createObjectURL(file); }); }
+async function addMedia(kind, file, stepId, moduleId){
+  if(!file) return;
+  const p = state.profile; let blob = file, mime = file.type || (kind==='photo'?'image/jpeg':'video/mp4');
+  if(kind==='photo'){ blob = await shrinkPhoto(file); mime = 'image/jpeg'; }
+  else { if(!/^video\/(mp4|webm|quicktime)$/.test(mime)) mime = 'video/mp4'; if((await videoSeconds(file)) > 61) return toast(t('tooLong')); }
+  if(blob.size > 20000000) return toast(t('tooBig'));
+  const day = new Date().toISOString().slice(0,10).replace(/-/g,''), ext = mime==='image/jpeg'?'jpg':mime==='video/webm'?'webm':mime==='video/quicktime'?'mov':'mp4';
+  const dev = String(p.deviceId).replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);
+  const id = `${moduleId||'plot'}-${stepId}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
+  const meta = { device_id:p.deviceId, storage_path:`${dev}/${day}/${id}.${ext}`, kind, mime, bytes:blob.size, crop:'maize', module_id:moduleId||null, step_id:stepId,
+    plot_code:p.plotCode||null, lead_farmer:p.name||null, village:p.village||null, district:p.district||null, taken_at:new Date().toISOString(), app_version:APP_VERSION };
+  await MEDIA.put({ id, blob, meta, at: Date.now() });
+  track('media_added', { kind, step:stepId, module:moduleId, kb: Math.round(blob.size/1024) });
+  toast(t('mediaSaved')); await MEDIA.refreshCounts(); render(); flushMedia();
+}
+let mediaBusy = false;
+async function flushMedia(){
+  if(mediaBusy || !navigator.onLine || SUPABASE_URL.startsWith('__')) return; mediaBusy = true; let sent = 0;
+  try{
+    for(const item of await MEDIA.all()){
+      const H = { apikey:SUPABASE_ANON_KEY };
+      try{
+        const up = await fetch(`${SUPABASE_URL}/storage/v1/object/step-media/${item.meta.storage_path}`, { method:'POST', headers:{ ...H, 'Content-Type':item.meta.mime, 'x-upsert':'false', 'cache-control':'31536000' }, body:item.blob });
+        if(!up.ok){ const j = await up.json().catch(()=>({})); const dup = up.status===409 || /exist/i.test(j.message||j.error||'');
+          if(!dup){ if(up.status>=400 && up.status<500 && up.status!==408 && up.status!==429) await MEDIA.del(item.id); continue; } }
+        const row = await fetch(`${SUPABASE_URL}/rest/v1/step_media`, { method:'POST', headers:{ ...H, 'Content-Type':'application/json', Prefer:'return=minimal' }, body:JSON.stringify(item.meta) });
+        if(row.ok){ await MEDIA.del(item.id); sent++; continue; }
+        const b = await row.json().catch(()=>({})); if(/^(22|23|42501)/.test(String(b.code||''))) await MEDIA.del(item.id);
+      }catch(e){ break; } // offline again: stop, keep the rest queued
+    }
+  } finally { mediaBusy = false; await MEDIA.refreshCounts(); if(sent) toast(t('mediaSent')); render(); }
+}
+function mediaButtons(stepId, moduleId){
+  const n = MEDIA.count[(moduleId||'')+'|'+stepId] || 0;
+  return `<div class="card"><div class="muted" style="margin-bottom:8px">${t('mediaHint')}</div><div class="row">
+    <label class="btn" style="flex:1">📷 ${t('addPhoto')}<input type="file" accept="image/*" capture="environment" hidden onchange="addMedia('photo', this.files[0], '${stepId}', ${moduleId?`'${moduleId}'`:'null'})"></label>
+    <label class="btn" style="flex:1">🎥 ${t('addVideo')}<input type="file" accept="video/*" capture="environment" hidden onchange="addMedia('video', this.files[0], '${stepId}', ${moduleId?`'${moduleId}'`:'null'})"></label>
+  </div>${n?`<div class="muted" style="margin-top:8px">📎 ${n} ${t('mediaWaiting')}</div>`:''}</div>`;
+}
+
 /* ---------- Media slot ---------- */
 function mediaSlot(m){
   const ic = {video:'🎬',audio:'🔊',image:'🖼️'}[m.type];
@@ -253,6 +317,7 @@ const VIEWS = {
       <h1 style="text-align:center">${s.i+1}. ${esc(L(step))}</h1>
       <p class="muted" style="text-align:center">${esc(L(step.hint))}</p>
       <div class="card">${body}</div>
+      ${mediaButtons(step.id, s.id)}
       <div class="row">
         <button class="btn" style="flex:1" onclick="stepTo(${s.i-1})">← ${t('back')}</button>
         ${last ? `<button class="big" style="flex:2" onclick="finishLesson()">✓ ${t('finish')}</button>`
@@ -265,7 +330,8 @@ const VIEWS = {
       <div class="card"><div class="muted">${m.n}. ${esc(L(m.title))} <span class="sample">${t('sample')}</span></div>
         <h2>${t('show')}</h2>${m.demo.map(x=>`<label class="good" style="font-weight:400;display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:28px;min-height:28px"> ${esc(L(x))}</label>`).join('')}
         <h2>${t('watch')}</h2><p>${esc(L(m.observe))}</p></div>
-      <a class="big" style="text-decoration:none" ${techHref('wa', 'Foto da machamba / Plot photo – '+(state.profile.village||''))}>📷 ${t('photo')}</a>`;
+      <h2>${t('plotMedia')}</h2>${mediaButtons('plot', null)}
+      <a class="btn" style="width:100%;text-decoration:none" ${techHref('wa', 'Foto da machamba / Plot photo – '+(state.profile.village||''))}>💬 ${t('photo')}</a>`;
   },
   help(){
     const ob = outbox();
@@ -274,7 +340,7 @@ const VIEWS = {
       ${state.profile.techPhone?'':`<p class="muted">${t('noTech')}</p>`}
       <div class="card"><label for="q">${t('question')}</label><textarea id="q" rows="3"></textarea>
         <div style="margin-top:10px"><button class="big" onclick="sendQuestion()">${t('send')}</button></div></div>
-      <p class="muted">${t('outbox')}: ${ob.length}</p>`;
+      <p class="muted">${t('outbox')}: ${ob.length} · 📎 ${MEDIA.total||0}</p>`;
   },
   me(){
     const p = state.profile, hist = LS.get('history',[]);
@@ -285,6 +351,7 @@ const VIEWS = {
         <label>${t('district')}</label><input id="f_district" value="${esc(p.district)}" placeholder="ex. Lichinga, Cuamba, Malema">
         <label>${t('pdate')}</label><input id="f_date" type="date" value="${esc(p.plantingDate)}">
         <label>${t('tphone')}</label><input id="f_tel" inputmode="tel" value="${esc(p.techPhone)}">
+        <label>${t('plotCode')}</label><input id="f_plot" maxlength="40" value="${esc(p.plotCode||'')}">
         <div style="margin-top:14px"><button class="big" onclick="saveProfile()">${t('save')}</button></div>
       </div>
       <h2>${t('history')} (${hist.length})</h2>
@@ -292,7 +359,7 @@ const VIEWS = {
       <footer>MDF Lead Farmer Kit v${APP_VERSION} · content ${esc(C.version)} · <span id="sw"></span></footer>`;
   }
 };
-function counter(key, val){ return `<div class="counter"><span>${t(key)}</span><span class="row" style="align-items:center"><button onclick="bump('${key}',-1)">−</button><span class="n">${val}</span><button onclick="bump('${key}',1)">+</button></span></div>`; }
+function counter(key, val){ return `<div class="counter"><span>${t(key)}</span><span class="row" style="align-items:center;flex-wrap:nowrap;flex:none"><button onclick="bump('${key}',-1)">−</button><span class="n">${val}</span><button onclick="bump('${key}',1)">+</button></span></div>`; }
 function techHref(kind, text){
   const n = (state.profile.techPhone||'').replace(/\D/g,''); if(!n) return `href="#" onclick="go('me');return false"`;
   return kind==='tel' ? `href="tel:+${n}"` : `href="https://wa.me/${n}?text=${encodeURIComponent(text||'')}" target="_blank" rel="noopener"`;
@@ -318,7 +385,7 @@ function sendQuestion(){
   $('#q').value=''; toast(t('saved'));
 }
 function saveProfile(){
-  Object.assign(state.profile, { name:$('#f_name').value.trim(), village:$('#f_village').value.trim(), district:$('#f_district').value.trim(), plantingDate:$('#f_date').value, techPhone:$('#f_tel').value.trim() });
+  Object.assign(state.profile, { name:$('#f_name').value.trim(), village:$('#f_village').value.trim(), district:$('#f_district').value.trim(), plantingDate:$('#f_date').value, techPhone:$('#f_tel').value.trim(), plotCode:$('#f_plot').value.trim().toUpperCase() });
   LS.set('profile', state.profile); toast('✓'); go('today');
 }
 
@@ -351,10 +418,10 @@ document.addEventListener('click', e => {
   }
   if(e.target.closest('[data-lang-btn]')) langSheet();
 });
-addEventListener('online', ()=>{ render(); flush(); });
+addEventListener('online', ()=>{ render(); flush(); flushMedia(); });
 addEventListener('offline', render);
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').then(()=>render()).catch(()=>{});
-syncAppearance(); render(); flush();
+syncAppearance(); render(); flush(); MEDIA.refreshCounts().then(()=>{ render(); flushMedia(); });
 </script>
 </body>
 </html>

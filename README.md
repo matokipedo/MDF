@@ -17,3 +17,6 @@ Local languages fall back to English phrase by phrase until translated. To add t
 2. Native speakers fill the columns (Google Sheets or LibreOffice is fine).
 3. `python3 i18n/import.py` → rebuilds `translations.js`. Commit and push.
 Audio: `media/<name>-<lang>.mp3` (e.g. `m1-explain-vmw.mp3`); the player falls back to Portuguese, then English.
+
+## Photos and videos
+Each lesson step and the Demo plot tab have Photo / Video buttons. Photos are shrunk on the phone (≈100–250 KB); videos are capped at 60 s and 20 MB. Everything waits on the phone until there is signal, then uploads to the private `step-media` bucket. Phones can add files but can never list or view them.
