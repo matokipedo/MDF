@@ -1,5 +1,5 @@
 /* MDF offline-first service worker: precache the kit, cache media on first play */
-const CACHE = 'mdf-v1.3.0+tr26af751';
+const CACHE = 'mdf-v1.3.0+trc40089e';
 const CORE = ['./', 'index.html', 'content.js', 'translations.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
