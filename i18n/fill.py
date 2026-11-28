@@ -12,8 +12,8 @@ Rules (so the baseline stays consistent run after run):
   * every machine line goes through quality checks (numbers kept, brand names kept,
     no empty/copied/runaway output). Lines that fail stay empty, so the app shows
     English for that phrase instead of a bad translation.
-  * glossary terms marked "confirmed" fill exact matches; every glossary term is
-    checked in the output and misses are listed in i18n/fill-report.md.
+  * glossary terms marked "confirmed" fill exact matches. A machine line that misses a
+    glossary term (e.g. a crop or pest name) is rejected, so the app shows English.
 
 Usage:
   python3 i18n/fill.py                 fill what is missing or out of date
@@ -138,11 +138,17 @@ def main():
                     r[l], r[l + '_status'], r[l + '_src'] = '', '', ''; stats['rejected'] += 1
                     notes.append(f"- rejected ({why}): {src}  →  {out}")
                     continue
-                r[l], r[l + '_status'], r[l + '_src'] = out, 'machine', f"{sh}/{h(out)}"; stats['machine'] += 1
+                miss = []
                 for g in gloss:
                     term, want = (g.get(src_col) or '').strip(), (g.get(l) or '').strip()
+                    if (g.get('enforce') or 'yes').strip().lower() == 'no': continue   # verbs change form in Bantu languages
                     if term and want and re.search(r'\b' + re.escape(term) + r'\b', src, re.I) and want.lower() not in out.lower():
-                        notes.append(f"- glossary: \"{term}\" should be \"{want}\" ({g['status']}) in: {out}")
+                        miss.append(f'"{term}" should be "{want}"')
+                if miss and not a.dry:   # a wrong crop or pest name is worse than English: leave it empty
+                    r[l], r[l + '_status'], r[l + '_src'] = '', '', ''; stats['rejected'] += 1
+                    notes.append(f"- rejected (glossary: {'; '.join(miss)}): {src}  →  {out}")
+                    continue
+                r[l], r[l + '_status'], r[l + '_src'] = out, 'machine', f"{sh}/{h(out)}"; stats['machine'] += 1
         total = len(rows); filled = sum(1 for r in rows if r.get(l))
         report.append(f"\n## {cfg.get('name', l)} ({l})\n\nSource: {cfg.get('model') or cfg.get('note', '')}\n"
                       f"From: {src_col} · License: {cfg.get('license', '')}\n\n"
