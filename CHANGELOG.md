@@ -15,3 +15,8 @@
 
 ## 1.2.1 (2026-11-28)
 - Version footer (kit version, content version, offline-ready) now shows at the bottom of every screen, not only Me.
+
+## 1.3.0 (2026-11-28)
+- Local languages filled from a fixed open-source baseline: Emakhuwa from the Emakhuwa–Portuguese NLLB model (Ali et al. 2024), Cinyanja from Meta NLLB-200. Ciyao has no open model yet: glossary terms and native speakers only.
+- Repeatable pipeline: `i18n/sources.json` (pinned models), `i18n/glossary.csv` (farming terms), `i18n/fill.py` (fill + quality checks, never overwrites reviewed lines), GitHub Action *Translate* that re-runs on every content change.
+- Language picker and footer mark machine translations as **draft** until a native speaker reviews them.

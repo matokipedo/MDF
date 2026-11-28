@@ -1,0 +1,35 @@
+{
+  "_about": "The open-source baseline for MDF's local languages. fill.py reads this file on every run, so the same models (pinned to an exact revision) are used every time. To change a source, edit here and re-run; never paste text from closed tools into translations.csv as 'machine'.",
+  "vmw": {
+    "name": "Emakhuwa (Macua)",
+    "engine": "nllb",
+    "model": "felerminoali/nllb200_pt_vmw_bilingual_ver1",
+    "revision": "617515881c1d16cb8ea2c3022ebb5c5e29db9b4a",
+    "from": "pt",
+    "src_code": "por_Latn",
+    "tgt_code": "vmw_Latn",
+    "license": "Apache-2.0 on the fine-tune; base model facebook/nllb-200-distilled-600M is CC-BY-NC-4.0 (non-commercial)",
+    "trained_on": "LIACC/Emakhuwa-Portuguese-News-MT (news text, not farming)",
+    "credit": "Felermino D. M. A. Ali et al., Building Resources for Emakhuwa (EMNLP 2024); FLORES+ Emakhuwa (WMT 2024)",
+    "url": "https://huggingface.co/felerminoali/nllb200_pt_vmw_bilingual_ver1"
+  },
+  "nya": {
+    "name": "Cinyanja (Nyanja)",
+    "engine": "nllb",
+    "model": "facebook/nllb-200-distilled-600M",
+    "revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+    "from": "en",
+    "src_code": "eng_Latn",
+    "tgt_code": "nya_Latn",
+    "license": "CC-BY-NC-4.0 (non-commercial)",
+    "trained_on": "NLLB-200 web, religious and FLORES data; Malawian Chichewa spelling dominates",
+    "credit": "NLLB Team, No Language Left Behind (Meta AI, 2022)",
+    "url": "https://huggingface.co/facebook/nllb-200-distilled-600M"
+  },
+  "yao": {
+    "name": "Ciyao (Yao)",
+    "engine": "glossary",
+    "note": "No open translation model covers Ciyao (checked Nov 2026: NLLB-200, MADLAD-400, Google SMOL/GATITOS, Wiktionary). Only confirmed glossary terms are filled; everything else waits for native speakers. Add an engine here when one appears.",
+    "license": "n/a"
+  }
+}

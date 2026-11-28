@@ -1,0 +1,5 @@
+# Free, open-source stack for i18n/fill.py (CPU is fine: ~150 short phrases)
+torch>=2.6
+transformers>=4.44,<5
+sentencepiece
+protobuf
