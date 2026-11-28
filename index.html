@@ -103,7 +103,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
 <script src="translations.js"></script>
 <script>
 /* ============ MDF public Lead Farmer Kit v1.0.0 ============ */
-const APP_VERSION = "1.2.1";
+const APP_VERSION = "1.3.0";
 const SUPABASE_URL = "https://osbwuklsslvuaqhbezzc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_UHvM6rIuT7ejO0DPNBmM-g_3A34DJdY";
 const C = window.DFLES_CONTENT;
@@ -150,6 +150,8 @@ const LANGS = [
   { code:'vmw', name:'Emakhuwa (Macua)' }, { code:'yao', name:'Ciyao (Yao)' }, { code:'nya', name:'Cinyanja (Nyanja)' }
 ];
 const TR = window.MDF_TR || {};
+const TRM = window.MDF_TR_META || {};
+const isDraft = code => (TRM[code]||{}).machine > 0;
 const t = k => { const e = I18N[k]||{}; return e[state.lang] || ((TR[state.lang]||{}).ui||{})[k] || e.en || k; };
 const L = o => { if(!o) return ''; return o[state.lang] || ((TR[state.lang]||{}).content||{})[o.en] || o.en || o.pt; };
 function contentKeys(){ const out=new Set(); (function walk(o){ if(!o||typeof o!=='object') return; if(typeof o.en==='string') out.add(o.en); Object.values(o).forEach(walk); })(C); return [...out]; }
@@ -162,7 +164,7 @@ function coverage(code){
 }
 function langSheet(){
   const el = document.createElement('div'); el.className='sheet'; el.setAttribute('role','dialog');
-  el.innerHTML = `<div class="sheet-card"><h2 style="margin-top:0">Language · Língua</h2>${LANGS.map(l=>{ const c=coverage(l.code); return `<button class="btn" style="width:100%;justify-content:space-between;margin:6px 0;${l.code===state.lang?'border-color:var(--accent)':''}" data-pick="${l.code}"><span>${l.name}</span><span class="muted" style="font-size:13px">${c<100?c+'%':'✓'}</span></button>`; }).join('')}<p class="muted" style="font-size:14px">Local languages show English for any phrase not yet translated. Audio plays in the chosen language when recorded.</p></div>`;
+  el.innerHTML = `<div class="sheet-card"><h2 style="margin-top:0">Language · Língua</h2>${LANGS.map(l=>{ const c=coverage(l.code); return `<button class="btn" style="width:100%;justify-content:space-between;margin:6px 0;${l.code===state.lang?'border-color:var(--accent)':''}" data-pick="${l.code}"><span>${l.name}</span><span class="muted" style="font-size:13px">${c<100?c+'%':'✓'}${isDraft(l.code)?' · draft':''}</span></button>`; }).join('')}<p class="muted" style="font-size:14px">Local languages show English for any phrase not yet translated. <b>draft</b> = first version from free open-source translation models, being checked by native speakers. Tell your technician if a phrase sounds wrong. Audio plays in the chosen language when recorded.</p></div>`;
   el.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(b){ state.lang=b.dataset.pick; LS.set('lang',state.lang); render(); } if(b || e.target===el) el.remove(); });
   document.body.appendChild(el);
 }
@@ -391,7 +393,7 @@ function saveProfile(){
 /* ---------- Render ---------- */
 function render(){
   document.documentElement.lang = state.lang;
-  $('#app').innerHTML = VIEWS[state.tab]() + `<footer>MDF Lead Farmer Kit v${APP_VERSION} · content ${esc(C.version)} <span id="sw"></span></footer>`;
+  $('#app').innerHTML = VIEWS[state.tab]() + `<footer>MDF Lead Farmer Kit v${APP_VERSION} · content ${esc(C.version)}${isDraft(state.lang)?' · '+esc(state.lang)+' draft translation':''} <span id="sw"></span></footer>`;
   const tabs = [['today','🌤️'],['lessons','📚'],['plot','🌽'],['help','🤝'],['me','👤']];
   $('#tabs').innerHTML = tabs.map(([k,i])=>`<button onclick="go('${k}')" ${state.tab===k||(state.tab==='lesson'&&k==='lessons')?'aria-current="page"':''}><span class="i">${i}</span>${t(k)}</button>`).join('');
   $('[data-lang-btn]').textContent = '🌐 ' + state.lang.toUpperCase();
