@@ -103,7 +103,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
 <script src="translations.js"></script>
 <script>
 /* ============ MDF public Lead Farmer Kit v1.0.0 ============ */
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.2.1";
 const SUPABASE_URL = "https://osbwuklsslvuaqhbezzc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_UHvM6rIuT7ejO0DPNBmM-g_3A34DJdY";
 const C = window.DFLES_CONTENT;
@@ -355,8 +355,7 @@ const VIEWS = {
         <div style="margin-top:14px"><button class="big" onclick="saveProfile()">${t('save')}</button></div>
       </div>
       <h2>${t('history')} (${hist.length})</h2>
-      <ul class="clean">${hist.slice(-10).reverse().map(h=>`<li>${esc(h.date)} · ${esc(L(mod(h.module).title))} · 👥 ${h.attend} · ✓ ${h.could}</li>`).join('') || '<li class="muted">—</li>'}</ul>
-      <footer>MDF Lead Farmer Kit v${APP_VERSION} · content ${esc(C.version)} · <span id="sw"></span></footer>`;
+      <ul class="clean">${hist.slice(-10).reverse().map(h=>`<li>${esc(h.date)} · ${esc(L(mod(h.module).title))} · 👥 ${h.attend} · ✓ ${h.could}</li>`).join('') || '<li class="muted">—</li>'}</ul>`;
   }
 };
 function counter(key, val){ return `<div class="counter"><span>${t(key)}</span><span class="row" style="align-items:center;flex-wrap:nowrap;flex:none"><button onclick="bump('${key}',-1)">−</button><span class="n">${val}</span><button onclick="bump('${key}',1)">+</button></span></div>`; }
@@ -392,12 +391,12 @@ function saveProfile(){
 /* ---------- Render ---------- */
 function render(){
   document.documentElement.lang = state.lang;
-  $('#app').innerHTML = VIEWS[state.tab]();
+  $('#app').innerHTML = VIEWS[state.tab]() + `<footer>MDF Lead Farmer Kit v${APP_VERSION} · content ${esc(C.version)} <span id="sw"></span></footer>`;
   const tabs = [['today','🌤️'],['lessons','📚'],['plot','🌽'],['help','🤝'],['me','👤']];
   $('#tabs').innerHTML = tabs.map(([k,i])=>`<button onclick="go('${k}')" ${state.tab===k||(state.tab==='lesson'&&k==='lessons')?'aria-current="page"':''}><span class="i">${i}</span>${t(k)}</button>`).join('');
   $('[data-lang-btn]').textContent = '🌐 ' + state.lang.toUpperCase();
   const net = $('#net'); net.textContent = navigator.onLine ? '● online' : '● offline'; net.classList.toggle('off', !navigator.onLine);
-  const sw = $('#sw'); if(sw && navigator.serviceWorker && navigator.serviceWorker.controller) sw.textContent = t('offlineReady');
+  const sw = $('#sw'); if(sw && navigator.serviceWorker && navigator.serviceWorker.controller) sw.textContent = '· ' + t('offlineReady');
 }
 /* Appearance pills */
 function syncAppearance(){
