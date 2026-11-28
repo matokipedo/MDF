@@ -26,3 +26,5 @@
 - Farming glossary grown to 22 terms (crops, pests, field work) with an `enforce` column: nouns are enforced, verbs are not, because Bantu verbs change form. Confirmed terms fill exact matches in every language, Ciyao included.
 - Translate action moved to Node 24 versions of the GitHub actions (clears the Node 20 warning).
 
+## 1.3.2 (2026-11-28)
+- Matokipedo branding footer ("Live infrastructure monitoring by Matokipedo" with the avatar) under the version footer on every screen, from the shared `mk-brand.js` snippet; it takes the footer's own colour in every theme. The service worker also caches it for offline use.

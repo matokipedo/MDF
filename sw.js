@@ -1,6 +1,6 @@
 /* MDF offline-first service worker: precache the kit, cache media on first play */
-const CACHE = 'mdf-v1.3.1+trc40089e';
-const CORE = ['./', 'index.html', 'content.js', 'translations.js', 'manifest.webmanifest', 'icon.svg'];
+const CACHE = 'mdf-v1.3.2+trc40089e';
+const CORE = ['./', 'index.html', 'content.js', 'translations.js', 'manifest.webmanifest', 'icon.svg', 'mk-brand.js', 'matokipedo.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
