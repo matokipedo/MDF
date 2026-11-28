@@ -1,13 +1,23 @@
-en,pt,vmw,yao,nya,status,source,note
-Maize,Milho,,,Chimanga,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm spelling with a native speaker
-Groundnuts,Amendoim,,,Mtedza,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-Sesame,Gergelim,,,Chitowe,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-Pigeon pea,Feijão bóer,,,Nandolo,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-seed,semente,,,mbewu,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-fertiliser,adubo,,,feteleza,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-rain,chuva,,,mvula,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-weeding,sacha,,,kupalira,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-harvest,colheita,,,kukolola,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-fall armyworm,lagarta do funil,,,mphutsi zankhondo,draft,Seeded from general knowledge (not yet verified by a speaker),Confirm
-technician,técnico,,,,draft,,Many speakers keep the Portuguese word técnico
-WhatsApp,WhatsApp,WhatsApp,WhatsApp,WhatsApp,confirmed,Brand name,Never translate
+en,pt,vmw,yao,nya,status,enforce,source,note
+Maize,Milho,,,Chimanga,draft,yes,Seeded from general knowledge (not yet verified by a speaker),crop
+Groundnuts,Amendoim,,,Mtedza,draft,yes,Seeded from general knowledge (not yet verified by a speaker),crop
+Sesame,Gergelim,,,Chitowe,draft,yes,Seeded from general knowledge (not yet verified by a speaker),crop
+Pigeon pea,Feijão bóer,,,Nandolo,draft,yes,Seeded from general knowledge (not yet verified by a speaker),crop
+seed,semente,,,mbewu,draft,yes,Seeded from general knowledge (not yet verified by a speaker),noun
+fertiliser,adubo,,,feteleza,draft,yes,Seeded from general knowledge (not yet verified by a speaker),noun
+rain,chuva,,,mvula,draft,yes,Seeded from general knowledge (not yet verified by a speaker),noun
+fall armyworm,lagarta do funil,,,mphutsi zankhondo,draft,yes,Seeded from general knowledge (not yet verified by a speaker),pest
+pest,praga,,,,draft,yes,,noun
+pesticide,pesticida,,,,draft,yes,,noun
+demo plot,machamba de demonstração,,,,draft,yes,,noun
+lead farmer,agricultor líder,,,,draft,no,,noun (title)
+technician,técnico,,,,draft,no,,Many speakers keep the Portuguese word técnico
+weeding,sacha,,,kupalira,draft,no,Seeded from general knowledge (not yet verified by a speaker),verb: give the word as said in a lesson
+planting,sementeira,,,kubzala,draft,no,Seeded from general knowledge (not yet verified by a speaker),verb
+harvest,colheita,,,kukolola,draft,no,Seeded from general knowledge (not yet verified by a speaker),verb
+gap filling,retancha,,,,draft,no,,verb: replanting stations that did not germinate
+top dressing,adubação de cobertura,,,,draft,no,,second fertiliser dose beside the plant
+spacing,espaçamento,,,,draft,no,,distance between rows and plants
+drying,secagem,,,,draft,no,,drying grain
+storage,armazenamento,,,,draft,no,,storing grain
+WhatsApp,WhatsApp,WhatsApp,WhatsApp,WhatsApp,confirmed,yes,Brand name,Never translate
