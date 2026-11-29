@@ -36,3 +36,9 @@
 - Today: season card (season starts in November, December in some regions, ends around April/May) with which month of the season it is.
 - Practice step: reminder that a usual group is 8 to 25 farmers.
 - If the database has not been upgraded yet, rows still send (without the role) instead of waiting.
+
+## 1.5.0 (2026-11-29)
+- Step-by-step guide (SOP) for every crop: maize, sesame, pigeon pea, groundnuts, tomato, cabbage, onion, couve and leafy vegetables. Six numbered steps each, following the season from land preparation or nursery to storage or market, in English and Português.
+- Every step has a photo and a short video. They are clearly labelled **mock** placeholders (drawn with free open-source tools, about 18 KB each) until real field media arrive; `media/sop/README.md` is the shot list and explains the one-file swap.
+- Lessons: every crop now opens its guide. Today: "This week's guide step" for the demo plot crop, picked from the planting date.
+- Videos load only when tapped (poster photo first), so the guides stay light on data.

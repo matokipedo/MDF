@@ -6,3 +6,6 @@ m2-spacing.mp4, m2-spacing.png, m2-explain-pt.mp3
 m3-weeding.mp4, m3-pests.png, m3-explain-pt.mp3
 m4-faw.png, m4-scouting.mp4, m4-safety.mp4
 m5-harvest.mp4, m5-storage.mp4
+
+## SOP media (from 1.5.0)
+`media/sop/` holds one photo and one short video per SOP step for every crop. They are mock-ups for now; see `media/sop/README.md` for the shot list and how to swap in real files.
