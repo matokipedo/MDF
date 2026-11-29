@@ -4,13 +4,34 @@
    Media slots (video/audio/image) point to files that are produced locally; until then
    the app shows a labelled placeholder. Drop files into /media with the same names. */
 window.DFLES_CONTENT = {
-  version: "1.0.0-sample",
-  crops: [
-    { id: "maize", pt: "Milho", en: "Maize", ready: true },
-    { id: "groundnut", pt: "Amendoim", en: "Groundnuts", ready: false },
-    { id: "sesame", pt: "Gergelim", en: "Sesame", ready: false },
-    { id: "pigeonpea", pt: "Feijão bóer", en: "Pigeon pea", ready: false }
+  version: "1.1.0-sample",
+  // Crops the programme works with (Ed, 2026-11-29). Lessons exist for maize so far; the rest show "coming soon".
+  cropGroups: [
+    { id: "field", pt: "Culturas de campo", en: "Field crops" },
+    { id: "horti", pt: "Horticultura", en: "Horticulture" }
   ],
+  crops: [
+    { id: "maize", group: "field", pt: "Milho", en: "Maize", ready: true },
+    { id: "sesame", group: "field", pt: "Gergelim", en: "Sesame", ready: false },
+    { id: "pigeonpea", group: "field", pt: "Feijão bóer", en: "Pigeon pea", ready: false },
+    { id: "groundnut", group: "field", pt: "Amendoim", en: "Groundnuts", ready: false },
+    { id: "tomato", group: "horti", pt: "Tomate", en: "Tomato", ready: false },
+    { id: "cabbage", group: "horti", pt: "Repolho", en: "Cabbage", ready: false },
+    { id: "onion", group: "horti", pt: "Cebola", en: "Onion", ready: false },
+    { id: "leafy", group: "horti", pt: "Couve e verduras de folha", en: "Couve and leafy vegetables", ready: false }
+  ],
+  // Who does what (organogram). Numbers are the programme's targets.
+  organogram: [
+    { id: "agrodealer", icon: "🏪", pt: "Agro-revendedor (dono/gerente)", en: "Agrodealer (owner/manager)", what: { pt: "Contrata um técnico.", en: "Contracts a technician." } },
+    { id: "technician", icon: "🧑‍🔧", pt: "Técnico", en: "Technician", what: { pt: "Forma os agricultores líderes de um distrito.", en: "Trains the lead farmers in a district." } },
+    { id: "lead_farmer", icon: "🌽", pt: "Agricultor líder", en: "Lead farmer", what: { pt: "Monta uma machamba de demonstração e forma os agricultores da sua comunidade. 300 agricultores líderes em 11 distritos.", en: "Sets up a demo plot and trains farmers in the community. 300 lead farmers in 11 districts." } },
+    { id: "farmer", icon: "👩‍🌾", pt: "Agricultor", en: "Farmer", what: { pt: "Participa nas formações: normalmente 8 a 25 agricultores por formação.", en: "Joins the trainings: usually 8 to 25 farmers per training." } }
+  ],
+  targets: { leadFarmers: 300, districts: 11, groupMin: 8, groupMax: 25 },
+  // Farming season: starts in November (December in some regions), ends around April/May.
+  season: { startMonth: 11, lateStartMonth: 12, endMonth: 5, range: { pt: "Nov/Dez → Abr/Mai", en: "Nov/Dec → Apr/May" },
+    text: { pt: "A época agrícola começa em Novembro (Dezembro nalgumas regiões) e termina por volta de Abril/Maio.", en: "The farming season starts in November (December in some regions) and ends around April/May." },
+    off: { pt: "Fora da época. Prepare a próxima: a época começa em Novembro.", en: "Off-season. Get ready for the next one: the season starts in November." } },
   // Crop calendar: weeks relative to planting (negative = before planting)
   calendar: [
     { from: -4, to: -1, stage: { pt: "Preparação da terra", en: "Land preparation" }, module: "m1" },
