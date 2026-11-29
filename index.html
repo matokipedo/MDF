@@ -103,8 +103,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
 <script src="content.js"></script>
 <script src="translations.js"></script>
 <script>
-/* ============ MDF public Lead Farmer Kit v1.0.0 ============ */
-const APP_VERSION = "1.3.2";
+/* ============ MDF public Lead Farmer Kit ============ */
+const APP_VERSION = "1.4.0";
 const SUPABASE_URL = "https://osbwuklsslvuaqhbezzc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_UHvM6rIuT7ejO0DPNBmM-g_3A34DJdY";
 const C = window.DFLES_CONTENT;
@@ -118,6 +118,8 @@ let state = {
   profile: LS.get('profile', { name:'', village:'', district:'', plantingDate:'', techPhone:'', crop:'maize', deviceId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) }),
   lesson: null
 };
+if(!state.profile.role) state.profile.role = 'lead_farmer';
+if(!state.profile.plotCrop) state.profile.plotCrop = 'maize';
 LS.set('profile', state.profile);
 
 const I18N = {
@@ -143,7 +145,11 @@ const I18N = {
   mediaSaved:{pt:"Guardado. Será enviado quando houver rede.",en:"Saved. It will send when there is signal."}, mediaWaiting:{pt:"por enviar",en:"waiting to send"},
   tooLong:{pt:"Vídeo muito longo. Grave até 60 segundos.",en:"Video too long. Record up to 60 seconds."}, tooBig:{pt:"Ficheiro muito grande (máx. 20 MB).",en:"File too big (max 20 MB)."},
   plotCode:{pt:"Código da machamba demo (ex. LCH-01)",en:"Demo plot code (e.g. LCH-01)"}, plotMedia:{pt:"Fotos e vídeos da machamba",en:"Plot photos and videos"},
-  mediaSent:{pt:"Fotos/vídeos enviados ✓",en:"Photos/videos sent ✓"}
+  mediaSent:{pt:"Fotos/vídeos enviados ✓",en:"Photos/videos sent ✓"},
+  role:{pt:"O meu papel",en:"My role"}, plotCrop:{pt:"Cultura da machamba demo",en:"Demo plot crop"},
+  season:{pt:"Época",en:"Season"}, month:{pt:"Mês",en:"Month"}, of:{pt:"de",en:"of"},
+  who:{pt:"Quem faz o quê",en:"Who does what"}, you:{pt:"você",en:"you"},
+  typical:{pt:"Normalmente 8 a 25 agricultores por formação",en:"Usually 8 to 25 farmers per training"}
 };
 /* Languages: English default, Portuguese full, local languages filled from translations.js (falls back to English per phrase) */
 const LANGS = [
@@ -184,6 +190,24 @@ function calendarFor(w){
   return C.calendar.find(c => w>=c.from && w<=c.to) || (w<0 ? C.calendar[0] : C.calendar[C.calendar.length-1]);
 }
 const mod = id => C.modules.find(m => m.id===id);
+/* Farming season: Nov (Dec in some regions) to Apr/May. Month 1 = November, month 7 = May. */
+function seasonNow(d){
+  d = d || new Date(); const m = d.getMonth()+1, y = d.getFullYear(), S = C.season;
+  const inSeason = m >= S.startMonth || m <= S.endMonth, y0 = m >= S.startMonth ? y : y-1;
+  const len = 12 - S.startMonth + 1 + S.endMonth;
+  return { inSeason, label: inSeason ? `${y0}/${String(y0+1).slice(2)}` : `${y}/${String(y+1).slice(2)}`, month: inSeason ? (m >= S.startMonth ? m-S.startMonth+1 : m+12-S.startMonth+1) : 0, len };
+}
+function seasonCard(){
+  const s = seasonNow(), S = C.season;
+  const bar = `<div class="steps" style="margin:10px 0 6px">${Array.from({length:s.len},(_,i)=>`<i class="${i<s.month?'on':''}"></i>`).join('')}</div>`;
+  return `<div class="card"><b>🗓️ ${t('season')} ${esc(s.label)}</b>${s.inSeason?` · ${t('month')} ${s.month} ${t('of')} ${s.len} <span class="muted">(${esc(L(S.range))})</span>`:''}${bar}<div class="muted" style="font-size:15px">${esc(L(s.inSeason?S.text:S.off))}</div></div>`;
+}
+const cropName = id => { const c = C.crops.find(x => x.id===id); return c ? L(c) : id; };
+function cropOptions(sel){ return C.cropGroups.map(g=>`<optgroup label="${esc(L(g))}">${C.crops.filter(c=>c.group===g.id).map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(L(c))}</option>`).join('')}</optgroup>`).join(''); }
+function orgChart(){
+  const me = state.profile.role;
+  return `<div class="card"><h2 style="margin-top:0">${t('who')}</h2>${C.organogram.map((o,i)=>`${i?'<div class="muted" style="text-align:center;font-size:20px;line-height:1">↓</div>':''}<div class="media" style="${o.id===me?'border:2px solid var(--accent);':''}margin:6px 0"><div class="ic">${o.icon}</div><div style="flex:1"><b>${esc(L(o))}</b>${o.id===me?` <span class="sample">${t('you')}</span>`:''}<div class="muted" style="font-size:15px">${esc(L(o.what))}</div></div></div>`).join('')}</div>`;
+}
 
 /* ---------- Offline outbox (mdf_outbox_v1, 14-day expiry) ---------- */
 function outbox(){ const now=Date.now(); return LS.get('outbox_v1',[]).filter(r => now - r._at < 14*86400000); }
@@ -197,6 +221,7 @@ async function flush(){
       if(!r.ok){
         const body = await r.json().catch(()=>({}));
         const code = String(body.code||'');
+        if(code==='PGRST204' && 'reporter_role' in item.row){ delete item.row.reporter_role; keep.push(item); continue; } // database not upgraded yet
         if(/^(22|23|42501)/.test(code)) continue; // rejected for good: don't re-queue
         keep.push(item);
       }
@@ -236,7 +261,7 @@ async function addMedia(kind, file, stepId, moduleId){
   const day = new Date().toISOString().slice(0,10).replace(/-/g,''), ext = mime==='image/jpeg'?'jpg':mime==='video/webm'?'webm':mime==='video/quicktime'?'mov':'mp4';
   const dev = String(p.deviceId).replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);
   const id = `${moduleId||'plot'}-${stepId}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,6)}`;
-  const meta = { device_id:p.deviceId, storage_path:`${dev}/${day}/${id}.${ext}`, kind, mime, bytes:blob.size, crop:'maize', module_id:moduleId||null, step_id:stepId,
+  const meta = { device_id:p.deviceId, storage_path:`${dev}/${day}/${id}.${ext}`, kind, mime, bytes:blob.size, crop:moduleId ? ((mod(moduleId)||{}).crop||'maize') : (p.plotCrop||'maize'), module_id:moduleId||null, reporter_role:p.role||null, step_id:stepId,
     plot_code:p.plotCode||null, lead_farmer:p.name||null, village:p.village||null, district:p.district||null, taken_at:new Date().toISOString(), app_version:APP_VERSION };
   await MEDIA.put({ id, blob, meta, at: Date.now() });
   track('media_added', { kind, step:stepId, module:moduleId, kb: Math.round(blob.size/1024) });
@@ -254,7 +279,9 @@ async function flushMedia(){
           if(!dup){ if(up.status>=400 && up.status<500 && up.status!==408 && up.status!==429) await MEDIA.del(item.id); continue; } }
         const row = await fetch(`${SUPABASE_URL}/rest/v1/step_media`, { method:'POST', headers:{ ...H, 'Content-Type':'application/json', Prefer:'return=minimal' }, body:JSON.stringify(item.meta) });
         if(row.ok){ await MEDIA.del(item.id); sent++; continue; }
-        const b = await row.json().catch(()=>({})); if(/^(22|23|42501)/.test(String(b.code||''))) await MEDIA.del(item.id);
+        const b = await row.json().catch(()=>({}));
+        if(String(b.code||'')==='PGRST204' && 'reporter_role' in item.meta){ delete item.meta.reporter_role; await MEDIA.put(item); continue; } // database not upgraded yet
+        if(/^(22|23|42501)/.test(String(b.code||''))) await MEDIA.del(item.id);
       }catch(e){ break; } // offline again: stop, keep the rest queued
     }
   } finally { mediaBusy = false; await MEDIA.refreshCounts(); if(sent) toast(t('mediaSent')); render(); }
@@ -284,11 +311,12 @@ function mediaSlot(m){
 const VIEWS = {
   today(){
     const w = weekNow(), cal = calendarFor(w);
-    if(!cal) return `<h1>${t('today')}</h1><div class="card">${t('setDate')}</div><button class="big" onclick="go('me')">📅 ${t('pdate')}</button>`;
+    if(!cal) return `<h1>${t('today')}</h1>${seasonCard()}<div class="card">${t('setDate')}</div><button class="big" onclick="go('me')">📅 ${t('pdate')}</button>`;
     const m = mod(cal.module);
     const wkTxt = w<0 ? `${-w} ${t('week').toLowerCase()} ${t('before')}` : `${t('week')} ${w} ${t('after')}`;
     return `
       <h1>${t('today')}</h1>
+      ${seasonCard()}
       <div class="card stage"><div class="wk">${w<0?'−'+(-w):w}</div><div><b>${esc(L(cal.stage))}</b><div class="muted">${esc(wkTxt)}</div>${cal.focus?`<div>${esc(L(cal.focus))}</div>`:''}</div></div>
       <div class="card" style="border-left:6px solid ${m.color}">
         <div class="muted">${t('lessons')} · ${m.n}/5 <span class="sample">${t('sample')}</span></div>
@@ -300,7 +328,8 @@ const VIEWS = {
   },
   lessons(){
     return `<h1>${t('lessons')}</h1>
-      <div class="row" style="margin-bottom:10px">${C.crops.map(c=>`<span class="pill" style="${c.ready?'border-color:var(--accent)':'opacity:.55'}">${esc(L(c))}${c.ready?'':' · '+t('notyet')}</span>`).join('')}</div>
+      ${C.cropGroups.map(g=>`<div class="muted" style="font-size:14px;font-weight:700;margin:8px 0 6px">${esc(L(g))}</div><div class="row" style="margin-bottom:6px">${C.crops.filter(c=>c.group===g.id).map(c=>`<span class="pill" style="${c.ready?'border-color:var(--accent)':'opacity:.55'}">${esc(L(c))}${c.ready?'':' · '+t('notyet')}</span>`).join('')}</div>`).join('')}
+      <div style="height:8px"></div>
       <div class="grid">${C.modules.map(m=>`<button class="mod" style="background:${m.color}" onclick="startLesson('${m.id}')"><b>${m.n}</b><span>${esc(L(m.title))}</span></button>`).join('')}</div>`;
   },
   lesson(){
@@ -309,7 +338,7 @@ const VIEWS = {
     if(step.id==='introduce') body = m.media.filter(x=>x.type!=='image').slice(0,2).map(mediaSlot).join('');
     if(step.id==='explain') body = m.media.filter(x=>x.type==='image').map(mediaSlot).join('') + `<ul class="clean">${m.topics.map(x=>`<li>• ${esc(L(x))}</li>`).join('')}</ul>` + `<h2>${t('mistakes')}</h2>${m.mistakes.map(x=>`<p class="mistake">✗ ${esc(L(x))}</p>`).join('')}`;
     if(step.id==='demonstrate') body = `<h2>${t('show')}</h2>${m.demo.map(x=>`<p class="good">✓ ${esc(L(x))}</p>`).join('')}<h2>${t('watch')}</h2><p>${esc(L(m.observe))}</p>`;
-    if(step.id==='practice') body = `<p>${esc(L(m.observe))}</p>` + counter('attend', s.attend) + counter('women', s.women);
+    if(step.id==='practice') body = `<p>${esc(L(m.observe))}</p>` + counter('attend', s.attend) + `<div class="muted" style="font-size:14px;margin:-4px 0 6px">👥 ${t('typical')}</div>` + counter('women', s.women);
     if(step.id==='check') body = `<h2>${t('ask')}</h2><ul class="clean">${m.questions.map(x=>`<li>❓ ${esc(L(x))}</li>`).join('')}</ul>` + counter('could', s.could);
     if(step.id==='reinforce') body = `<div class="card" style="font-size:22px;font-weight:700">${esc(L(m.takehome))}</div><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(L(m.title)+': '+L(m.takehome))}">💬 ${t('shareWA')}</a>`;
     const last = s.i === C.steps.length-1;
@@ -343,6 +372,7 @@ const VIEWS = {
       ${state.profile.techPhone?'':`<p class="muted">${t('noTech')}</p>`}
       <div class="card"><label for="q">${t('question')}</label><textarea id="q" rows="3"></textarea>
         <div style="margin-top:10px"><button class="big" onclick="sendQuestion()">${t('send')}</button></div></div>
+      ${orgChart()}
       <p class="muted">${t('outbox')}: ${ob.length} · 📎 ${MEDIA.total||0}</p>`;
   },
   me(){
@@ -350,11 +380,13 @@ const VIEWS = {
     return `<h1>${t('me')}</h1>
       <div class="card">
         <label>${t('name')}</label><input id="f_name" value="${esc(p.name)}">
+        <label for="f_role">${t('role')}</label><select id="f_role">${C.organogram.map(o=>`<option value="${o.id}" ${o.id===p.role?'selected':''}>${esc(L(o))}</option>`).join('')}</select>
         <label>${t('village')}</label><input id="f_village" value="${esc(p.village)}">
         <label>${t('district')}</label><input id="f_district" value="${esc(p.district)}" placeholder="ex. Lichinga, Cuamba, Malema">
         <label>${t('pdate')}</label><input id="f_date" type="date" value="${esc(p.plantingDate)}">
         <label>${t('tphone')}</label><input id="f_tel" inputmode="tel" value="${esc(p.techPhone)}">
         <label>${t('plotCode')}</label><input id="f_plot" maxlength="40" value="${esc(p.plotCode||'')}">
+        <label for="f_crop">${t('plotCrop')}</label><select id="f_crop">${cropOptions(p.plotCrop)}</select>
         <div style="margin-top:14px"><button class="big" onclick="saveProfile()">${t('save')}</button></div>
       </div>
       <h2>${t('history')} (${hist.length})</h2>
@@ -374,7 +406,7 @@ function stepTo(i){ if(i<0){ go('today'); return; } state.lesson.i = Math.min(i,
 function bump(key, d){ const s = state.lesson; s[key] = Math.max(0, s[key]+d); if(key!=='attend'){ s[key] = Math.min(s[key], s.attend); } render(); }
 function finishLesson(){
   const s = state.lesson, p = state.profile;
-  const row = { device_id:p.deviceId, lead_farmer:p.name||null, village:p.village||null, district:p.district||null, crop:'maize', module_id:s.id,
+  const row = { device_id:p.deviceId, lead_farmer:p.name||null, village:p.village||null, district:p.district||null, crop:(mod(s.id)||{}).crop||'maize', module_id:s.id, reporter_role:p.role||null,
     steps_completed: C.steps.length, farmers_present:s.attend, women_present:s.women, could_demonstrate:s.could,
     started_at:s.started, finished_at:new Date().toISOString(), lang:state.lang, app_version:APP_VERSION };
   const hist = LS.get('history',[]); hist.push({ date:new Date().toISOString().slice(0,10), module:s.id, attend:s.attend, could:s.could }); LS.set('history', hist);
@@ -383,11 +415,11 @@ function finishLesson(){
 }
 function sendQuestion(){
   const q = $('#q').value.trim(); if(!q) return;
-  queue('feedback', { device_id:state.profile.deviceId, kind:'question', message:q, village:state.profile.village||null, district:state.profile.district||null, app_version:APP_VERSION });
+  queue('feedback', { device_id:state.profile.deviceId, kind:'question', message:q, reporter_role:state.profile.role||null, village:state.profile.village||null, district:state.profile.district||null, app_version:APP_VERSION });
   $('#q').value=''; toast(t('saved'));
 }
 function saveProfile(){
-  Object.assign(state.profile, { name:$('#f_name').value.trim(), village:$('#f_village').value.trim(), district:$('#f_district').value.trim(), plantingDate:$('#f_date').value, techPhone:$('#f_tel').value.trim(), plotCode:$('#f_plot').value.trim().toUpperCase() });
+  Object.assign(state.profile, { name:$('#f_name').value.trim(), role:$('#f_role').value, plotCrop:$('#f_crop').value, village:$('#f_village').value.trim(), district:$('#f_district').value.trim(), plantingDate:$('#f_date').value, techPhone:$('#f_tel').value.trim(), plotCode:$('#f_plot').value.trim().toUpperCase() });
   LS.set('profile', state.profile); toast('✓'); go('today');
 }
 

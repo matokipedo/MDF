@@ -28,3 +28,11 @@
 
 ## 1.3.2 (2026-11-28)
 - Matokipedo branding footer ("Live infrastructure monitoring by Matokipedo" with the avatar) under the version footer on every screen, from the shared `mk-brand.js` snippet; it takes the footer's own colour in every theme. The service worker also caches it for offline use.
+
+## 1.4.0 (2026-11-29)
+- Crops: field crops (maize, sesame, pigeon pea, groundnuts) and horticulture (tomato, cabbage, onion, couve and leafy vegetables), grouped on Lessons. Maize lessons ready; the others say "coming soon".
+- Me: "My role" drop-down right after the name, from the organogram (Agrodealer owner/manager, Technician, Lead farmer, Farmer), and a demo plot crop picker. The role travels with every session, question and photo.
+- Help: "Who does what" chart: agrodealer → technician → lead farmers (300 in 11 districts) → farmers (usually 8 to 25 per training). Your own role is highlighted.
+- Today: season card (season starts in November, December in some regions, ends around April/May) with which month of the season it is.
+- Practice step: reminder that a usual group is 8 to 25 farmers.
+- If the database has not been upgraded yet, rows still send (without the role) instead of waiting.
