@@ -80,6 +80,15 @@ nav.tabs button[aria-current=page]{color:var(--accent-ink);font-weight:700}
 label{display:block;font-weight:600;margin:12px 0 6px}
 input,select,textarea{width:100%;min-height:50px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--text);font:inherit}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:20;display:none}
+.sopstep{padding:0;overflow:hidden}
+.sopstep .ph{position:relative;background:#000}
+.sopstep .ph img,.sopstep .ph video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.sopstep .num{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;border:3px solid #fff}
+.sopstep .bd{padding:14px 16px}
+.sopstep ol{margin:6px 0 0;padding-left:22px}.sopstep ol li{padding:5px 0}
+.mockb{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:#ffdc50;color:#222;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.crops{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}.crops .pill{white-space:nowrap}
+.pill[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .mistake{border-left:4px solid var(--bad);padding-left:10px}
 .good{border-left:4px solid var(--ok);padding-left:10px}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:30}
@@ -104,7 +113,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin:24px 0}
 <script src="translations.js"></script>
 <script>
 /* ============ MDF public Lead Farmer Kit ============ */
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const SUPABASE_URL = "https://osbwuklsslvuaqhbezzc.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_UHvM6rIuT7ejO0DPNBmM-g_3A34DJdY";
 const C = window.DFLES_CONTENT;
@@ -149,7 +158,13 @@ const I18N = {
   role:{pt:"O meu papel",en:"My role"}, plotCrop:{pt:"Cultura da machamba demo",en:"Demo plot crop"},
   season:{pt:"Época",en:"Season"}, month:{pt:"Mês",en:"Month"}, of:{pt:"de",en:"of"},
   who:{pt:"Quem faz o quê",en:"Who does what"}, you:{pt:"você",en:"you"},
-  typical:{pt:"Normalmente 8 a 25 agricultores por formação",en:"Usually 8 to 25 farmers per training"}
+  typical:{pt:"Normalmente 8 a 25 agricultores por formação",en:"Usually 8 to 25 farmers per training"},
+  sop:{pt:"Guia passo a passo",en:"Step-by-step guide"}, sopSteps:{pt:"passos",en:"steps"},
+  sopMock:{pt:"Guia de amostra. As fotos e vídeos são de exemplo e serão trocados pelos reais.",en:"Sample guide. Photos and videos are mock-ups and will be replaced with real ones."},
+  doThis:{pt:"Faça assim",en:"Do this"}, checkIt:{pt:"Verifique",en:"Check"}, realShot:{pt:"A foto e o vídeo reais vão mostrar",en:"The real photo and video will show"},
+  mock:{pt:"Exemplo",en:"Mock"}, modulesFor:{pt:"Aulas de formação",en:"Training lessons"}, pickCrop:{pt:"Escolha uma cultura",en:"Pick a crop"},
+  sopNow:{pt:"Passo do guia desta semana",en:"This week's guide step"}, openSop:{pt:"Abrir o guia",en:"Open the guide"},
+  plantWeek:{pt:"Semana da sementeira",en:"Planting week"}, weeksBefore:{pt:"semanas antes de semear",en:"weeks before planting"}, weeksAfter:{pt:"Semanas depois de semear",en:"Weeks after planting"}
 };
 /* Languages: English default, Portuguese full, local languages filled from translations.js (falls back to English per phrase) */
 const LANGS = [
@@ -307,6 +322,23 @@ function mediaSlot(m){
   return `<div class="media"><div class="ic">${ic}</div><div style="flex:1"><b>${esc(L(m.title))}</b><div class="muted soon" style="font-size:14px">${t('soon')}${secs}</div>${player}</div></div>`;
 }
 
+/* ---------- SOP (standard operating procedure) per crop ---------- */
+function weeksLabel(w){ const [a,b]=w; if(a===0&&b===0) return t('plantWeek'); if(b<0) return `${-a}–${-b} ${t('weeksBefore')}`; if(a<0) return `${-a} ${t('weeksBefore')} → ${t('week').toLowerCase()} ${b}`; return `${t('weeksAfter')}: ${a}–${b}`; }
+function sopCard(x){
+  const mk = x.mock ? `<span class="mockb">${t('mock')}</span>` : '';
+  return `<div class="card sopstep" id="sop-${x.n}">
+    <div class="ph"><video controls playsinline preload="none" poster="media/${x.photo}" src="media/${x.video}" onerror="this.outerHTML='<img alt=&quot;&quot; loading=&quot;lazy&quot; src=&quot;media/${x.photo}&quot;>'"></video><div class="num">${x.n}</div></div>
+    <div class="bd">
+      <div class="muted" style="font-size:14px">${esc(L(C.sopStages[x.stage]))} · ${esc(weeksLabel(x.wk))}${mk}</div>
+      <h2 style="margin:4px 0 6px">${esc(L(x.title))}</h2>
+      <b>${t('doThis')}</b><ol>${x.do.map(d=>`<li>${esc(L(d))}</li>`).join('')}</ol>
+      <p class="good" style="margin:10px 0 6px"><b>${t('checkIt')}:</b> ${esc(L(x.check))}</p>
+      ${x.mock?`<p class="muted" style="font-size:14px;margin:6px 0 0">🎬 ${t('realShot')}: ${esc(L(x.shot))}</p>`:''}
+    </div></div>`;
+}
+function sopNow(crop, w){ const st = C.sop[crop]||[]; return st.find(x=>w>=x.wk[0]&&w<=x.wk[1]) || st.find(x=>x.wk[0]>w) || st[st.length-1]; }
+function openSop(id, n){ state.sopCrop = id; state.tab = 'sop'; state.lesson = null; track('sop_open',{crop:id, step:n||null}); render(); if(n){ const el=document.getElementById('sop-'+n); if(el){ el.scrollIntoView(); return; } } window.scrollTo(0,0); }
+
 /* ---------- Views ---------- */
 const VIEWS = {
   today(){
@@ -317,6 +349,7 @@ const VIEWS = {
     return `
       <h1>${t('today')}</h1>
       ${seasonCard()}
+      ${(()=>{ const c=state.profile.plotCrop||'maize', x=sopNow(c,w); return x?`<div class="card" style="border-left:6px solid var(--accent)"><div class="muted">📋 ${t('sopNow')} · ${esc(cropName(c))}${x.mock?`<span class="mockb">${t('mock')}</span>`:''}</div><div class="row" style="align-items:center;flex-wrap:nowrap;margin-top:8px"><img alt="" src="media/${x.photo}" style="width:96px;border-radius:10px;flex:none"><div><b>${x.n}. ${esc(L(x.title))}</b><div class="muted" style="font-size:14px">${esc(weeksLabel(x.wk))}</div></div></div><button class="btn" style="width:100%;margin-top:10px" onclick="openSop('${c}',${x.n})">${t('openSop')} →</button></div>`:''; })()}
       <div class="card stage"><div class="wk">${w<0?'−'+(-w):w}</div><div><b>${esc(L(cal.stage))}</b><div class="muted">${esc(wkTxt)}</div>${cal.focus?`<div>${esc(L(cal.focus))}</div>`:''}</div></div>
       <div class="card" style="border-left:6px solid ${m.color}">
         <div class="muted">${t('lessons')} · ${m.n}/5 <span class="sample">${t('sample')}</span></div>
@@ -328,9 +361,18 @@ const VIEWS = {
   },
   lessons(){
     return `<h1>${t('lessons')}</h1>
-      ${C.cropGroups.map(g=>`<div class="muted" style="font-size:14px;font-weight:700;margin:8px 0 6px">${esc(L(g))}</div><div class="row" style="margin-bottom:6px">${C.crops.filter(c=>c.group===g.id).map(c=>`<span class="pill" style="${c.ready?'border-color:var(--accent)':'opacity:.55'}">${esc(L(c))}${c.ready?'':' · '+t('notyet')}</span>`).join('')}</div>`).join('')}
-      <div style="height:8px"></div>
+      ${C.cropGroups.map(g=>`<div class="muted" style="font-size:14px;font-weight:700;margin:8px 0 6px">${esc(L(g))}</div><div class="row" style="margin-bottom:6px">${C.crops.filter(c=>c.group===g.id).map(c=>`<button class="pill" style="border-color:var(--accent)" onclick="openSop('${c.id}')">📋 ${esc(L(c))} · ${(C.sop[c.id]||[]).length} ${t('sopSteps')}</button>`).join('')}</div>`).join('')}
+      <h2>${t('modulesFor')} · ${esc(cropName('maize'))}</h2>
       <div class="grid">${C.modules.map(m=>`<button class="mod" style="background:${m.color}" onclick="startLesson('${m.id}')"><b>${m.n}</b><span>${esc(L(m.title))}</span></button>`).join('')}</div>`;
+  },
+  sop(){
+    const id = state.sopCrop || 'maize', steps = C.sop[id] || [];
+    return `<button class="btn" onclick="go('lessons')">← ${t('lessons')}</button>
+      <h1 style="margin-top:12px">📋 ${esc(cropName(id))}</h1>
+      <div class="muted" style="margin-top:-8px">${t('sop')} · ${steps.length} ${t('sopSteps')} · ${esc(L(C.season.range))}</div>
+      <div class="crops" style="margin-top:10px">${C.crops.map(c=>`<button class="pill" aria-pressed="${c.id===id}" onclick="openSop('${c.id}')">${esc(L(c))}</button>`).join('')}</div>
+      ${steps.some(x=>x.mock)?`<div class="card" style="border:2px dashed #e0b800">🧪 ${t('sopMock')}</div>`:''}
+      ${steps.map(sopCard).join('')}`;
   },
   lesson(){
     const s = state.lesson, m = mod(s.id), step = C.steps[s.i];
@@ -428,7 +470,7 @@ function render(){
   document.documentElement.lang = state.lang;
   $('#app').innerHTML = VIEWS[state.tab]() + `<footer>MDF Lead Farmer Kit v${APP_VERSION} · content ${esc(C.version)}${isDraft(state.lang)?' · '+esc(state.lang)+' draft translation':''} <span id="sw"></span></footer>`;
   const tabs = [['today','🌤️'],['lessons','📚'],['plot','🌽'],['help','🤝'],['me','👤']];
-  $('#tabs').innerHTML = tabs.map(([k,i])=>`<button onclick="go('${k}')" ${state.tab===k||(state.tab==='lesson'&&k==='lessons')?'aria-current="page"':''}><span class="i">${i}</span>${t(k)}</button>`).join('');
+  $('#tabs').innerHTML = tabs.map(([k,i])=>`<button onclick="go('${k}')" ${state.tab===k||((state.tab==='lesson'||state.tab==='sop')&&k==='lessons')?'aria-current="page"':''}><span class="i">${i}</span>${t(k)}</button>`).join('');
   $('[data-lang-btn]').textContent = '🌐 ' + state.lang.toUpperCase();
   const net = $('#net'); net.textContent = navigator.onLine ? '● online' : '● offline'; net.classList.toggle('off', !navigator.onLine);
   const sw = $('#sw'); if(sw && navigator.serviceWorker && navigator.serviceWorker.controller) sw.textContent = '· ' + t('offlineReady');

@@ -7,6 +7,7 @@ Back office: `matokipedo/MDFBO`. Database: Supabase project `osbwuklsslvuaqhbezz
 - Lessons are saved on the phone and sent when there is signal (outbox, 14 days).
 - All curriculum text in `content.js` is **SAMPLE** until the PROMAS content team validates it.
 - Videos/audio: see `media/README.md`.
+- Every crop has a 6-step **SOP** (step-by-step guide) with a photo and short video per step. These media are **mock placeholders** until real field media arrive: shot list and one-file swap in `media/sop/README.md`.
 
 Hosting: GitHub Pages → Settings → Pages → Deploy from branch `main`, folder `/`.
 
